@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
-  "name": "ai-studio-applet",
+  "name": "aura",
   "compatibility_date": "2026-04-16",
   "compatibility_flags": [
     "nodejs_compat",
