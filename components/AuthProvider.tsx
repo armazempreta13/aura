@@ -32,6 +32,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               interests: [],
               followersCount: 0,
               followingCount: 0,
+              profileVisibility: 'public',
+              allowMessagesFromEveryone: true,
+              showOnlineStatus: true,
+              emailNotifications: true,
+              reduceMotion: false,
+              largeText: false,
               createdAt: serverTimestamp(),
               updatedAt: serverTimestamp(),
             };

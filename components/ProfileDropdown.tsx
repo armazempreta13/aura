@@ -1,12 +1,14 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { useAppStore } from '@/lib/store';
-import { Settings, HelpCircle, Moon, MessageSquareWarning, LogOut, ChevronRight } from 'lucide-react';
-import { auth } from '@/firebase';
-import { signOut } from 'firebase/auth';
-import { useRouter } from 'next/navigation';
+import { useState, useRef, useEffect, type ComponentType } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { signOut } from 'firebase/auth';
+import { ChevronRight, HelpCircle, LogOut, MessageSquareWarning, Moon, Settings } from 'lucide-react';
+import { auth } from '@/firebase';
+import { useAppStore } from '@/lib/store';
+
+type IconType = ComponentType<{ className?: string }>;
 
 export function ProfileDropdown() {
   const { profile } = useAppStore();
@@ -20,14 +22,17 @@ export function ProfileDropdown() {
         setIsOpen(false);
       }
     }
+
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const handleLogout = async () => {
+    setIsOpen(false);
+
     try {
       await signOut(auth);
-      router.push('/login');
+      router.push('/');
     } catch (error) {
       console.error('Error signing out:', error);
     }
@@ -35,9 +40,36 @@ export function ProfileDropdown() {
 
   if (!profile) return null;
 
+  const menuItems = [
+    {
+      icon: Settings,
+      label: 'Configurações e privacidade',
+      href: '/settings/privacy',
+      hasArrow: true,
+    },
+    {
+      icon: HelpCircle,
+      label: 'Ajuda e suporte',
+      href: '/help',
+      hasArrow: true,
+    },
+    {
+      icon: Moon,
+      label: 'Tela e acessibilidade',
+      href: '/settings/accessibility',
+      hasArrow: true,
+    },
+    {
+      icon: MessageSquareWarning,
+      label: 'Dar feedback',
+      subLabel: 'Ajude-nos a melhorar',
+      href: '/feedback',
+    },
+  ];
+
   return (
     <div className="relative" ref={dropdownRef}>
-      <button 
+      <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-10 h-10 rounded-full bg-gray-200 overflow-hidden border border-border/50 hover:ring-2 hover:ring-primary/20 transition-all"
       >
@@ -52,10 +84,8 @@ export function ProfileDropdown() {
 
       {isOpen && (
         <div className="absolute right-0 mt-2 w-[360px] bg-white rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-border/50 overflow-hidden z-50 flex flex-col p-3">
-          
-          {/* Profile Header */}
           <div className="p-2 rounded-xl shadow-[0_2px_10px_rgb(0,0,0,0.05)] border border-border/30 mb-2">
-            <Link 
+            <Link
               href={`/profile/${profile.uid}`}
               onClick={() => setIsOpen(false)}
               className="flex items-center gap-3 p-2 hover:bg-muted/50 rounded-lg transition-colors"
@@ -73,25 +103,32 @@ export function ProfileDropdown() {
                 <h3 className="font-semibold text-[15px] text-foreground leading-tight">{profile.displayName}</h3>
               </div>
             </Link>
-            
+
             <div className="px-2 pb-2 pt-1">
-              <button className="w-full py-1.5 text-[14px] font-semibold text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors">
+              <Link
+                href="/profiles"
+                onClick={() => setIsOpen(false)}
+                className="block w-full py-1.5 text-center text-[14px] font-semibold text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
+              >
                 Ver todos os perfis
-              </button>
+              </Link>
             </div>
           </div>
 
-          {/* Menu Items */}
           <div className="flex flex-col gap-1">
-            <MenuItem icon={Settings} label="Configurações e privacidade" hasArrow />
-            <MenuItem icon={HelpCircle} label="Ajuda e suporte" hasArrow />
-            <MenuItem icon={Moon} label="Tela e acessibilidade" hasArrow />
-            <MenuItem 
-              icon={MessageSquareWarning} 
-              label="Dar feedback" 
-              subLabel="Ajude-nos a melhorar" 
-            />
-            <button 
+            {menuItems.map((item) => (
+              <MenuLink
+                key={item.label}
+                icon={item.icon}
+                label={item.label}
+                subLabel={item.subLabel}
+                hasArrow={item.hasArrow}
+                href={item.href}
+                onNavigate={() => setIsOpen(false)}
+              />
+            ))}
+
+            <button
               onClick={handleLogout}
               className="flex items-center gap-3 p-2 hover:bg-muted/50 rounded-lg transition-colors w-full text-left"
             >
@@ -102,7 +139,6 @@ export function ProfileDropdown() {
             </button>
           </div>
 
-          {/* Footer */}
           <div className="mt-3 px-2 text-[12px] text-muted-foreground leading-relaxed">
             Privacidade · Termos · Publicidade · Escolhas para anúncios · Cookies · Mais
           </div>
@@ -112,10 +148,25 @@ export function ProfileDropdown() {
   );
 }
 
-function MenuItem({ icon: Icon, label, subLabel, hasArrow, onClick }: { icon: any, label: string, subLabel?: string, hasArrow?: boolean, onClick?: () => void }) {
+function MenuLink({
+  icon: Icon,
+  label,
+  subLabel,
+  hasArrow,
+  href,
+  onNavigate,
+}: {
+  icon: IconType;
+  label: string;
+  subLabel?: string;
+  hasArrow?: boolean;
+  href: string;
+  onNavigate?: () => void;
+}) {
   return (
-    <button 
-      onClick={onClick}
+    <Link
+      href={href}
+      onClick={onNavigate}
       className="flex items-center gap-3 p-2 hover:bg-muted/50 rounded-lg transition-colors w-full text-left"
     >
       <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center shrink-0">
@@ -126,6 +177,6 @@ function MenuItem({ icon: Icon, label, subLabel, hasArrow, onClick }: { icon: an
         {subLabel && <span className="text-[12px] text-muted-foreground">{subLabel}</span>}
       </div>
       {hasArrow && <ChevronRight className="w-5 h-5 text-muted-foreground" />}
-    </button>
+    </Link>
   );
 }

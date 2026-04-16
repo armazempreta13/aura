@@ -10,6 +10,12 @@ interface UserProfile {
   interests: string[];
   followersCount: number;
   followingCount: number;
+  profileVisibility?: 'public' | 'private';
+  allowMessagesFromEveryone?: boolean;
+  showOnlineStatus?: boolean;
+  emailNotifications?: boolean;
+  reduceMotion?: boolean;
+  largeText?: boolean;
 }
 
 interface AppState {

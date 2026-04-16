@@ -164,6 +164,20 @@ service cloud.firestore {
              request.resource.data.createdAt is timestamp;
     }
 
+    function isValidInquiry() {
+      return hasRequiredFields(['userId', 'kind', 'subject', 'message', 'status', 'createdAt', 'userName', 'userEmail']) &&
+             isValidString('userId', 1, 128) &&
+             request.resource.data.userId == request.auth.uid &&
+             request.resource.data.kind in ['feedback', 'support'] &&
+             isValidString('subject', 1, 140) &&
+             isValidString('message', 1, 4000) &&
+             request.resource.data.status in ['open', 'in_progress', 'closed'] &&
+             isValidString('userName', 1, 100) &&
+             isValidString('userEmail', 5, 256) &&
+             isValidEmail(request.resource.data.userEmail) &&
+             request.resource.data.createdAt is timestamp;
+    }
+
     // ===============================================================
     // Rules
     // ===============================================================
@@ -217,6 +231,12 @@ service cloud.firestore {
     match /messages/{messageId} {
       allow read: if isAuthenticated() && request.auth.uid in resource.data.participants;
       allow create: if isAuthenticated() && isValidMessage();
+    }
+
+    match /inquiries/{inquiryId} {
+      allow read: if isAuthenticated() && request.auth.uid == resource.data.userId;
+      allow create: if isAuthenticated() && isValidInquiry() && uidUnchanged('userId');
+      allow update, delete: if isAuthenticated() && request.auth.uid == resource.data.userId;
     }
   }
 }
